@@ -60,17 +60,19 @@ local wasFull,lastTry=nil,-99 local function full()if not(bfull()or F("ถัง
 do local R=game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
  local RH=R and R:FindFirstChild("ReleaseHeldFish")local SC=R and R:FindFirstChild("StateChanged")local NT=R and R:FindFirstChild("Notify")local FB=R and R:FindFirstChild("FishBookSync")
  local hp,nw,busy=0,false,false
+ local RL=Instance.new("TextLabel")RL.Size=UDim2.new(0,520,0,22)RL.Position=UDim2.new(0,10,1,-122)RL.BackgroundColor3=Color3.new(0,0,0)RL.BackgroundTransparency=.3 RL.TextColor3=Color3.new(1,.8,.3)RL.TextScaled=true RL.Text="release: -"RL.Parent=SG
+ local function RLog(...)local t={}for i,v in ipairs({...})do t[i]=tostring(v)end RL.Text="release: "..table.concat(t," ")L(...)end
  if SC then SC.OnClientEvent:Connect(function(s)if type(s)=="table"and type(s.heldPrice)=="number"then hp=s.heldPrice end end)end
  if FB then FB.OnClientEvent:Connect(function(_,d)if type(d)=="table"then nw=d.new==true end end)end
  local function rel(price,mut)if busy then return end busy=true task.spawn(function()
   task.wait(.15)
-  if mut~="Normal"or nw then L("keep",mut,nw and"new"or"","฿"..price)busy=false return end
-  local ok,r=pcall(RH.InvokeServer,RH,"Info")
+  if mut~="Normal"or nw then RLog("keep",mut,nw and"new"or"","฿"..price)busy=false return end
+  local t0=os.clock()local ok,r=pcall(RH.InvokeServer,RH,"Info")local dt=math.floor((os.clock()-t0)*100)/100
   local d=ok and type(r)=="table"and r.ok and r.data
-  if type(d)~="table"or d.id==nil then L("rel: info fail",ok and type(r)=="table"and tostring(r.err or r.reason or r.msg)or tostring(r))busy=false return end
+  if type(d)~="table"or d.id==nil then RLog("info fail dt="..dt,ok and type(r)=="table"and tostring(r.err or r.reason or r.msg)or tostring(r))busy=false return end
   local ok2,r2=pcall(RH.InvokeServer,RH,"Release",d.id)
   local res=ok2 and(type(r2)=="table"and(tostring(r2.ok)..(r2.ok and""or(" "..tostring(r2.err or r2.reason or r2.msg))))or tostring(r2))or"err"
-  L("released ฿"..price,res)
+  RLog("฿"..price,"id="..tostring(d.id),"info dt="..dt,"res="..res,"total="..math.floor((os.clock()-t0)*100)/100)
   busy=false end)end
  if RH and NT then NT.OnClientEvent:Connect(function(k,d)if k=="FISH_CAUGHT"and C.On and type(d)=="table"then nw=false task.defer(function()if hp>0 and hp<C.Min then rel(hp,tostring(d.mutation or"Normal"))end end)end end)L("instant release ready")else L("release remotes missing")end
 end
