@@ -1,5 +1,5 @@
 local G=getgenv()if G.AF then G.AF.On=false task.wait(1)end
-local C={On=true,Min=300,Right=true,Charge=1}G.AF=C
+local C={On=true,Min=300,Right=true,Charge=1,X=.6,Y=.3}G.AF=C
 local P=game.Players.LocalPlayer local U=P.PlayerGui local V=game:GetService("VirtualInputManager")local I=game:GetService("GuiService")
 local tied,hold,cur
 local SG=Instance.new("ScreenGui")SG.Name="AFStatus"SG.ResetOnSpawn=false pcall(function()SG.Parent=gethui and gethui()or game:GetService("CoreGui")end)if not SG.Parent then SG.Parent=U end
@@ -22,11 +22,11 @@ local function mini()local h=F("เขียวทับ")if not h then return e
 while C.On and vis(h)and os.clock()-t0<60 do local g,f for _,d in ipairs(r:GetDescendants())do if d:IsA("GuiObject")and vis(d)then if green(d)and d.AbsoluteSize.X>10 then if not g or d.AbsoluteSize.X<g.AbsoluteSize.X then g=d end elseif d:IsA("ImageLabel")and d.Image~=""and d.AbsoluteSize.X<80 then f=f or d end end end
 local w if g and f then w=((f.AbsolutePosition.X+f.AbsoluteSize.X/2)>(g.AbsolutePosition.X+g.AbsoluteSize.X/2))==C.Right else pl=not pl w=pl end H(b,w)task.wait(.03)end H(b,false)return true end
 local function prompt(w)local v=workspace:FindFirstChild("Vehicles")if not v then return end for _,d in ipairs(v:GetDescendants())do if d:IsA("ProximityPrompt")and d.Enabled and d.ActionText:find(w,1,true)then return d end end end
-local function special()local ti,ke,re=F("ผูก",true),F("เก็บ",true),F("ปล่อย",true)if not(ti or ke or re)then return end
+local function special()local ti,ke,re=F("ผูก",true),F("เก็บ",true),F("ปล่อย",true)if not(re and(ti or ke))then return end
 local sg=(ti or ke or re):FindFirstAncestorWhichIsA("ScreenGui")local pr=near(F("ขาย",false,false,sg)or F("ราคา",false,false,sg))L("special",pr,"tied",tied)
 if not pr or pr<C.Min then K(B(re))elseif not ti then K(B(ke or re))elseif not tied then K(B(ti))tied=pr
 elseif pr>tied then local p=prompt("ปล่อย")if p and fireproximityprompt then fireproximityprompt(p)tied=nil task.wait(.4)K(B(F("ผูก",true)or ti))tied=pr else K(B(re))end else K(B(re))end return true end
 local function bucket()eq("ถังปลา")task.wait(.3)if not T("ดูถัง")then L("no bucket btn")return end local l for _=1,20 do l=F("ขายตอนนี้")if l then break end task.wait(.1)end if not l then return end task.wait(.2)
 local pr=near(l)L("bucket",pr)if pr and pr<C.Min then T("ทิ้ง",true)task.wait(.3)T("ยืนยัน")T("ตกลง")task.wait(.3)end if not(T("✕",true)or T("X",true))then for _,d in ipairs(l:FindFirstAncestorWhichIsA("ScreenGui"):GetDescendants())do if d:IsA("GuiButton")and vis(d)and d.Name:lower():find("close")then K(d)break end end end task.wait(.3)end
 task.spawn(function()local bp={}for _,b in ipairs(P.Backpack:GetChildren())do bp[#bp+1]=b.Name end print("[AF] backpack:",table.concat(bp,", "))L("start",C.Min)while G.AF==C do if C.On then local ok,e=pcall(function()eq("เบ็ด")if special()then task.wait(1)return end
-if mini()then task.wait(1.5)if not special()then bucket()end return end local cb=B(F("เหวี่ยง",true)or F("ตีเบ็ด",true))if cb then M(cb,true)task.wait(C.Charge)M(cb,false)L("cast",cb.Name,cb.Parent and cb.Parent.Name,math.floor(cb.AbsolutePosition.X),math.floor(cb.AbsolutePosition.Y),math.floor(cb.AbsoluteSize.X))task.wait(2)elseif held()and not F("ดึง",true)then local t=held()t:Activate()task.wait(C.Charge)pcall(function()t:Deactivate()end)L("activate",t.Name)task.wait(2)else L("no cast btn | tool:",tn(held()))end end)if not ok then warn("[AF]",e)LB.TextColor3=Color3.new(1,.3,.3)LB.Text="[AF] ERR "..tostring(e)task.wait(2)end end task.wait(.3)end SG:Destroy()end)
+if mini()then task.wait(1.5)if not special()then bucket()end return end if F("ชาร์จ")then local v=workspace.CurrentCamera.ViewportSize local x,y=v.X*C.X,v.Y*C.Y V:SendMouseButtonEvent(x,y,0,true,game,0)task.wait(C.Charge)V:SendMouseButtonEvent(x,y,0,false,game,0)L("cast hold",C.Charge)task.wait(2.5)elseif not held()then L("no rod")else L("waiting fish")endend end)if not ok then warn("[AF]",e)LB.TextColor3=Color3.new(1,.3,.3)LB.Text="[AF] ERR "..tostring(e)task.wait(2)end end task.wait(.3)end SG:Destroy()end)
