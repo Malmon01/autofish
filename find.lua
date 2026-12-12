@@ -27,7 +27,13 @@ for i,s in ipairs(list)do
  if okb and bc then for _,w in ipairs(WORDS)do if bc:find(w,1,true)then maybe=true end end else maybe=true end
  if maybe then
   local src local ok=pcall(function()src=decompile(s)end)
-  if ok and type(src)=="string"and ONLY then
+  local GREP=getgenv().FIND_GREP
+  if ok and type(src)=="string"and ONLY and GREP then
+   if s.Name==ONLY then local lines={} for ln in (src.."\n"):gmatch("(.-)\n")do lines[#lines+1]=ln end local shown={}
+    add("\n==== "..s:GetFullName().." grep "..table.concat(GREP,",").." ====")
+    for n,ln in ipairs(lines)do for _,w in ipairs(GREP)do if ln:find(w,1,true)then hits=hits+1 add("  ---")
+     for k=math.max(1,n-CTX),math.min(#lines,n+CTX)do if not shown[k]then shown[k]=true add(("%5d %s %s"):format(k,k==n and">"or" ",lines[k]:sub(1,150)))end end break end end end end
+  elseif ok and type(src)=="string"and ONLY then
    if s.Name==ONLY then hits=hits+1 add("\n==== "..s:GetFullName().." (full) ====")local n=0 for ln in (src.."\n"):gmatch("(.-)\n")do n=n+1 if n>=(getgenv().FIND_FROM or 1)and n<(getgenv().FIND_FROM or 1)+(getgenv().FIND_N or 40)then add(("%5d %s"):format(n,ln:sub(1,170)))end end add("total lines "..n)end
   elseif ok and type(src)=="string"then
    local lines={} for ln in (src.."\n"):gmatch("(.-)\n")do lines[#lines+1]=ln end
