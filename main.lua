@@ -67,9 +67,11 @@ do local R=game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
  local function rel(price,mut)if busy then return end busy=true task.spawn(function()
   task.wait(.15)
   if mut~="Normal"or nw then RLog("keep",mut,nw and"new"or"","฿"..price)busy=false return end
-  local t0=os.clock()local ok,r=pcall(RH.InvokeServer,RH,"Info")local dt=math.floor((os.clock()-t0)*100)/100
-  local d=ok and type(r)=="table"and r.ok and r.data
-  if type(d)~="table"or d.id==nil then RLog("info fail dt="..dt,ok and type(r)=="table"and tostring(r.err or r.reason or r.msg)or tostring(r))busy=false return end
+  local function sr(v,dd)dd=dd or 0 if type(v)~="table"then return tostring(v)end if dd>1 then return"{..}"end local t={}for k,x in pairs(v)do t[#t+1]=tostring(k).."="..sr(x,dd+1)if #t>6 then break end end return"{"..table.concat(t,",").."}"end
+  local t0=os.clock()local ok,r,d
+  for i=1,8 do ok,r=pcall(RH.InvokeServer,RH,"Info")d=ok and type(r)=="table"and r.ok and r.data if type(d)=="table"and d.id~=nil then break end task.wait(.15)end
+  local dt=math.floor((os.clock()-t0)*100)/100
+  if type(d)~="table"or d.id==nil then RLog("info fail dt="..dt,"held="..tostring(P.Character and P.Character:FindFirstChild("HeldFish")~=nil),sr(r))busy=false return end
   local ok2,r2=pcall(RH.InvokeServer,RH,"Release",d.id)
   local res=ok2 and(type(r2)=="table"and(tostring(r2.ok)..(r2.ok and""or(" "..tostring(r2.err or r2.reason or r2.msg))))or tostring(r2))or"err"
   RLog("฿"..price,"id="..tostring(d.id),"info dt="..dt,"res="..res,"total="..math.floor((os.clock()-t0)*100)/100)
