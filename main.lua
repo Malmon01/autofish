@@ -59,23 +59,20 @@ local function bucket()if bfull()or F("ถังเต็ม")then clean()end en
 local wasFull,lastTry=nil,-99 local function full()if not(bfull()or F("ถังเต็ม"))then return end if wasFull and os.clock()-lastTry<20 then return true end lastTry=os.clock()clean()task.wait(.5)return bfull()end
 do local R=game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
  local RH=R and R:FindFirstChild("ReleaseHeldFish")local SC=R and R:FindFirstChild("StateChanged")local NT=R and R:FindFirstChild("Notify")local FB=R and R:FindFirstChild("FishBookSync")
- local mut,nw,busy,seen="Normal",false,false,0
- if NT then NT.OnClientEvent:Connect(function(k,d)if k=="FISH_CAUGHT"and type(d)=="table"then mut=tostring(d.mutation or"Normal")seen=os.clock()end end)end
+ local hp,nw,busy=0,false,false
+ if SC then SC.OnClientEvent:Connect(function(s)if type(s)=="table"and type(s.heldPrice)=="number"then hp=s.heldPrice end end)end
  if FB then FB.OnClientEvent:Connect(function(_,d)if type(d)=="table"then nw=d.new==true end end)end
- local function rel(price)if busy then return end busy=true task.spawn(function()
-  task.wait(.4)
-  if mut~="Normal"or nw then L("keep (",mut,nw and"new"or"",") ฿"..price)busy=false return end
-  local ch,t0=P.Character,os.clock()
-  while os.clock()-t0<3 and not(ch and ch:FindFirstChild("HeldFish"))do task.wait(.1)ch=P.Character end
-  if not(ch and ch:FindFirstChild("HeldFish"))then L("rel: no HeldFish ฿"..price)busy=false return end
+ local function rel(price,mut)if busy then return end busy=true task.spawn(function()
+  task.wait()
+  if mut~="Normal"or nw then L("keep",mut,nw and"new"or"","฿"..price)busy=false return end
   local ok,r=pcall(RH.InvokeServer,RH,"Info")
   local d=ok and type(r)=="table"and r.ok and r.data
-  if type(d)~="table"or d.id==nil then L("rel: info fail",ok and type(r)=="table"and tostring(r.err or r.reason)or tostring(r))busy=false return end
-  task.wait(math.max(tonumber(d.secs or d.holdSecs or d.hold)or 0,1.2)+.1)
+  if type(d)~="table"or d.id==nil then L("rel: info fail",ok and type(r)=="table"and tostring(r.err or r.reason or r.msg)or tostring(r))busy=false return end
   local ok2,r2=pcall(RH.InvokeServer,RH,"Release",d.id)
-  L("released ฿"..price,ok2 and(type(r2)=="table"and tostring(r2.ok)or tostring(r2))or"err")
+  local res=ok2 and(type(r2)=="table"and(tostring(r2.ok)..(r2.ok and""or(" "..tostring(r2.err or r2.reason or r2.msg))))or tostring(r2))or"err"
+  L("released ฿"..price,res)
   busy=false end)end
- if RH and SC then SC.OnClientEvent:Connect(function(s)if C.On and type(s)=="table"and type(s.heldPrice)=="number"and s.heldPrice>0 and s.heldPrice<C.Min then rel(s.heldPrice)end end)L("instant release ready")else L("release remotes missing")end
+ if RH and NT then NT.OnClientEvent:Connect(function(k,d)if k=="FISH_CAUGHT"and C.On and type(d)=="table"then task.defer(function()if hp>0 and hp<C.Min then rel(hp,tostring(d.mutation or"Normal"))end end)end end)L("instant release ready")else L("release remotes missing")end
 end
 task.spawn(function()local bp={}for _,b in ipairs(P.Backpack:GetChildren())do bp[#bp+1]=b.Name end print("[AF] backpack:",table.concat(bp,", "))L("start",C.Min)while shared.AFRun==ID do if C.On then local ok,e=pcall(function()if not F("ดึง",true)and full()then if not wasFull then wasFull=true LB.TextColor3=Color3.new(1,.8,0)LB.Text="[AF] FULL เทลงลัง/ขายก่อน | "..last print("[AF] full, paused")end task.wait(2)return end if wasFull then wasFull=nil L("resume")end eq("เบ็ด")if special()then task.wait(1)return end
 if mini()then task.wait(1.5)if not special()then bucket()end return end if held()and not F("ดึง",true)then local v=workspace.CurrentCamera.ViewportSize local x,y=v.X*C.X,v.Y*C.Y local how="sky" V:SendMouseButtonEvent(x,y,0,true,game,0)task.wait(.35)if not F("ชาร์จ")then V:SendMouseButtonEvent(x,y,0,false,game,0)local pd for _,d in ipairs(U:GetDescendants())do if d.Name=="Pad_main"and d:IsA("GuiObject")and vis(d)then pd=d break end end if pd then how="pad" M(pd,true)else how="none" end end task.wait(C.Charge)if how=="sky"then V:SendMouseButtonEvent(x,y,0,false,game,0)elseif how=="pad"then local pd for _,d in ipairs(U:GetDescendants())do if d.Name=="Pad_main"then pd=d break end end if pd then M(pd,false)end end L("cast",how)task.wait(1)if how=="pad"and(F("ถังว่าง")or F("ขายตอนนี้"))then closeB()hot("เบ็ด")L("back to rod")end task.wait(2)elseif not held()then L("no rod")else local pd=F("ดึง",true)local base=texts()local cap=pd.Text local pb=B(pd)local function col(g)return g:IsA("ImageButton")and tostring(g.ImageColor3)..tostring(g.BackgroundColor3)or tostring(g.BackgroundColor3)end local c0=col(pb)local t0=os.clock()L("line out")while C.On and shared.AFRun==ID and pd and os.clock()-t0<45 do task.wait(.1)if not vis(pd)then break end if pd.Text~=cap or col(pb)~=c0 then L("pad changed:",pd.Text)K(pb)task.wait(.2)K(pb)break end local hit=F("ดึงเร็ว")or F("กินแล้ว")if not hit then for k in pairs(texts())do if not base[k]then L("new text:",k)base[k]=true end end end if hit then L("BITE!")K(pb)for _=1,30 do if mini()then L("caught?")task.wait(1.5)if not special()then bucket()end break end K(pb)task.wait(.1)end break end end end end)if not ok then warn("[AF]",e)LB.TextColor3=Color3.new(1,.3,.3)LB.Text="[AF] ERR "..tostring(e)task.wait(2)end end task.wait(.3)end SG:Destroy()end)
