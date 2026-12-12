@@ -1,6 +1,7 @@
 -- Finds client scripts that mention a word, decompiles them, shows lines around each hit.
 local WORDS=getgenv().FIND_WORDS or {"ReleaseHeldFish"}
 local CTX=getgenv().FIND_CTX or 6
+local ONLY=getgenv().FIND_ONLY
 local P=game:GetService("Players").LocalPlayer
 local HUI pcall(function()HUI=gethui()end) if not HUI then HUI=game:GetService("CoreGui")end
 local o=HUI:FindFirstChild("AFFind") if o then o:Destroy() end
@@ -22,10 +23,13 @@ local hits=0
 for i,s in ipairs(list)do
  local bc local okb=pcall(function()bc=getscriptbytecode(s)end)
  local maybe=false
+ if ONLY and s.Name~=ONLY then okb=true bc="" end
  if okb and bc then for _,w in ipairs(WORDS)do if bc:find(w,1,true)then maybe=true end end else maybe=true end
  if maybe then
   local src local ok=pcall(function()src=decompile(s)end)
-  if ok and type(src)=="string"then
+  if ok and type(src)=="string"and ONLY then
+   if s.Name==ONLY then hits=hits+1 add("\n==== "..s:GetFullName().." (full) ====")local n=0 for ln in (src.."\n"):gmatch("(.-)\n")do n=n+1 add(("%5d %s"):format(n,ln:sub(1,170)))end end
+  elseif ok and type(src)=="string"then
    local lines={} for ln in (src.."\n"):gmatch("(.-)\n")do lines[#lines+1]=ln end
    local shown={}
    for n,ln in ipairs(lines)do for _,w in ipairs(WORDS)do if ln:find(w,1,true)then
