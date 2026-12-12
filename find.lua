@@ -28,7 +28,7 @@ for i,s in ipairs(list)do
  if maybe then
   local src local ok=pcall(function()src=decompile(s)end)
   if ok and type(src)=="string"and ONLY then
-   if s.Name==ONLY then hits=hits+1 add("\n==== "..s:GetFullName().." (full) ====")local n=0 for ln in (src.."\n"):gmatch("(.-)\n")do n=n+1 add(("%5d %s"):format(n,ln:sub(1,170)))end end
+   if s.Name==ONLY then hits=hits+1 add("\n==== "..s:GetFullName().." (full) ====")local n=0 for ln in (src.."\n"):gmatch("(.-)\n")do n=n+1 if n>=(getgenv().FIND_FROM or 1)and n<(getgenv().FIND_FROM or 1)+(getgenv().FIND_N or 40)then add(("%5d %s"):format(n,ln:sub(1,170)))end end add("total lines "..n)end
   elseif ok and type(src)=="string"then
    local lines={} for ln in (src.."\n"):gmatch("(.-)\n")do lines[#lines+1]=ln end
    local shown={}
