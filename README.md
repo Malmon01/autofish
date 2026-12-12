@@ -1,7 +1,7 @@
 # autofish
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Malmon01/autofish/main/main.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Malmon01/autofish/main/main.lua?t="..os.time()))()
 ```
 
 - Stop: `getgenv().AF.On=false`
