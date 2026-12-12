@@ -1,7 +1,7 @@
 local G=getgenv()if G.AF then G.AF.On=false task.wait(1)end
 local C={On=true,Min=300,Right=true}G.AF=C
 local P=game.Players.LocalPlayer local U=P.PlayerGui local V=game:GetService("VirtualInputManager")local I=game:GetService("GuiService")
-local tied,hold
+local tied,hold,cur
 local SG=Instance.new("ScreenGui")SG.Name="AFStatus"SG.ResetOnSpawn=false pcall(function()SG.Parent=gethui and gethui()or game:GetService("CoreGui")end)if not SG.Parent then SG.Parent=U end
 local LB=Instance.new("TextLabel")LB.Size=UDim2.new(0,360,0,30)LB.Position=UDim2.new(.5,-180,0,60)LB.BackgroundColor3=Color3.new(0,0,0)LB.BackgroundTransparency=.3 LB.TextColor3=Color3.new(0,1,0)LB.TextScaled=true LB.Text="[AF] loaded"LB.Parent=SG
 local n0=0 local function L(...)n0=n0+1 local t={}for i,v in ipairs({...})do t[i]=tostring(v)end LB.TextColor3=Color3.new(0,1,0)LB.Text="[AF] #"..n0.." "..table.concat(t," ")print("[AF]",...)end
@@ -13,7 +13,9 @@ local function K(g)if g then M(g,true)task.wait(.05)M(g,false)return true end en
 local function T(w,ex)return K(B(F(w,true,ex)))end
 local function N(t)return tonumber((t or""):gsub(",",""):match("%d+%.?%d*"))end
 local function near(l)if not l then return end for _,r in ipairs({l.Parent,l.Parent.Parent})do local b,bd for _,d in ipairs(r:GetDescendants())do if d~=l and d:IsA("TextLabel")and vis(d)then local n,dy=N(d.Text),math.abs(d.AbsolutePosition.Y-l.AbsolutePosition.Y)if n and dy<20 and(not bd or dy<bd)then b,bd=n,dy end end end if b then return b end end return N(l.Text)end
-local function eq(n)local c=P.Character if not c then return end local t=c:FindFirstChildOfClass("Tool")if t and t.Name:find(n,1,true)then return end for _,t in ipairs(P.Backpack:GetChildren())do if t:IsA("Tool")and t.Name:find(n,1,true)then c.Humanoid:EquipTool(t)task.wait(.5)return end end end
+local function held()local c=P.Character return c and c:FindFirstChildOfClass("Tool")end
+local function tn(t)return t and(t.Name.." "..t.ToolTip.." "..tostring(t:GetAttribute("DisplayName")or""))or"none"end
+local function eq(n)local t=held()if t and tn(t):find(n,1,true)then return end for _,b in ipairs(P.Backpack:GetChildren())do if b:IsA("Tool")and tn(b):find(n,1,true)then P.Character.Humanoid:EquipTool(b)task.wait(.5)return end end if t and(cur==n or n=="เบ็ด"and(F("เหวี่ยง",true)or F("ตีเบ็ด",true)or F("ดึง",true)or F("กดค้าง",true)))then return end if T(n)then cur=n task.wait(.6)end end
 local function green(f)local im=f:IsA("ImageLabel")if not(im or f:IsA("Frame"))then return end local c=im and f.ImageColor3 or f.BackgroundColor3 return(im and f.ImageTransparency or f.BackgroundTransparency)<.9 and c.G>.45 and c.G>c.R+.15 and c.G>c.B+.1 end
 local function H(b,w)if w~=hold then M(b,w)hold=w end end
 local function mini()local h=F("เขียวทับ")if not h then return end local b=B(F("กดค้าง",true))if not b then return end local r=h.Parent.Parent or h.Parent local t0,pl=os.clock(),false L("minigame")
@@ -26,5 +28,5 @@ if not pr or pr<C.Min then K(B(re))elseif not ti then K(B(ke or re))elseif not t
 elseif pr>tied then local p=prompt("ปล่อย")if p and fireproximityprompt then fireproximityprompt(p)tied=nil task.wait(.4)K(B(F("ผูก",true)or ti))tied=pr else K(B(re))end else K(B(re))end return true end
 local function bucket()eq("ถังปลา")task.wait(.3)if not T("ดูถัง")then L("no bucket btn")return end local l for _=1,20 do l=F("ขายตอนนี้")if l then break end task.wait(.1)end if not l then return end task.wait(.2)
 local pr=near(l)L("bucket",pr)if pr and pr<C.Min then T("ทิ้ง",true)task.wait(.3)T("ยืนยัน")T("ตกลง")task.wait(.3)end if not(T("✕",true)or T("X",true))then for _,d in ipairs(l:FindFirstAncestorWhichIsA("ScreenGui"):GetDescendants())do if d:IsA("GuiButton")and vis(d)and d.Name:lower():find("close")then K(d)break end end end task.wait(.3)end
-task.spawn(function()L("start",C.Min)while G.AF==C do if C.On then local ok,e=pcall(function()eq("เบ็ด")if special()then task.wait(1)return end
-if mini()then task.wait(1.5)if not special()then bucket()end return end if T("เหวี่ยง")or T("ตีเบ็ด")then L("cast")task.wait(2)else L("wait: no cast btn")end end)if not ok then warn("[AF]",e)LB.TextColor3=Color3.new(1,.3,.3)LB.Text="[AF] ERR "..tostring(e)task.wait(2)end end task.wait(.3)end SG:Destroy()end)
+task.spawn(function()local bp={}for _,b in ipairs(P.Backpack:GetChildren())do bp[#bp+1]=b.Name end print("[AF] backpack:",table.concat(bp,", "))L("start",C.Min)while G.AF==C do if C.On then local ok,e=pcall(function()eq("เบ็ด")if special()then task.wait(1)return end
+if mini()then task.wait(1.5)if not special()then bucket()end return end if T("เหวี่ยง")or T("ตีเบ็ด")then L("cast")task.wait(2)else L("no cast btn | tool:",tn(held()))end end)if not ok then warn("[AF]",e)LB.TextColor3=Color3.new(1,.3,.3)LB.Text="[AF] ERR "..tostring(e)task.wait(2)end end task.wait(.3)end SG:Destroy()end)
