@@ -5,9 +5,9 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Malmon01/autofish/mai
 ```
 
 - Stop: `getgenv().AF.On=false`
-- Min price: tap the yellow "ขั้นต่ำ" box on screen and type a number, or `getgenv().AF.Min=300`
+- Min price: tap the yellow "ขั้นต่ำ" box on screen and type a number, or `getgenv().AF.Min=500`
 - Big fish: under min → release; free tie slot → tie; boat full → swap out the cheapest tied fish if the new one is worth more, else release
-- Pauses when crate and bucket are both full, resumes after selling
+- When the bucket is full: opens it and throws out (ทิ้ง) every fish under min; pauses only if all fish are keepers
 - Flip minigame direction: `getgenv().AF.Right=false`
 - Cast hold seconds: `getgenv().AF.Charge=1`
 - Minigame look-ahead seconds: `getgenv().AF.Lead=.1` (0 = no prediction)
