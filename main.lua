@@ -1,5 +1,5 @@
 local G=getgenv()if G.AF then G.AF.On=false end local ID=tick()shared.AFRun=ID task.wait(1)
-local C={On=true,Min=300,Right=true,Charge=1,X=.6,Y=.3,Lead=.15}G.AF=C
+local C={On=true,Min=300,Right=true,Charge=1,X=.6,Y=.3,Lead=.1}G.AF=C
 local P=game.Players.LocalPlayer local U=P.PlayerGui local V=game:GetService("VirtualInputManager")local I=game:GetService("GuiService")
 local tied,hold,cur
 local SG=Instance.new("ScreenGui")SG.Name="AFStatus"SG.ResetOnSpawn=false pcall(function()SG.Parent=gethui and gethui()or game:GetService("CoreGui")end)if not SG.Parent then SG.Parent=U end
@@ -19,10 +19,18 @@ local function tn(t)return t and(t.Name.." "..t.ToolTip.." "..tostring(t:GetAttr
 local function eq(n)local t=held()if t and tn(t):find(n,1,true)then return end for _,b in ipairs(P.Backpack:GetChildren())do if b:IsA("Tool")and tn(b):find(n,1,true)then P.Character.Humanoid:EquipTool(b)task.wait(.5)return end end if t and(cur==n or n=="เบ็ด"and(F("เหวี่ยง",true)or F("ตีเบ็ด",true)or F("ดึง",true)or F("กดค้าง",true)))then return end if T(n)then cur=n task.wait(.6)end end
 local function green(f)local im=f:IsA("ImageLabel")if not(im or f:IsA("Frame"))then return end local c=im and f.ImageColor3 or f.BackgroundColor3 return(im and f.ImageTransparency or f.BackgroundTransparency)<.9 and c.G>.45 and c.G>c.R+.15 and c.G>c.B+.1 end
 local function H(b,w)if w~=hold then M(b,w)hold=w end end
-local function mini()local h=F("เขียวทับ")if not h then return end local b=B(F("กดค้าง",true))if not b then return end local r=h.Parent.Parent or h.Parent local t0,pl=os.clock(),false L("minigame")
-local g,f,ts local function scan()g,f=nil,nil for _,d in ipairs(r:GetDescendants())do if d:IsA("GuiObject")and vis(d)then if green(d)and d.AbsoluteSize.X>10 then if not g or d.AbsoluteSize.X<g.AbsoluteSize.X then g=d end elseif d:IsA("ImageLabel")and d.Image~=""and d.AbsoluteSize.X<80 then f=f or d end end end ts=os.clock()end scan()
-local function cx(o)return o.AbsolutePosition.X+o.AbsoluteSize.X/2 end local pf,pg,pt while C.On and vis(h)and os.clock()-t0<60 do if not(g and f and g.Parent and f.Parent)or os.clock()-ts>1 then scan()end
-local w if g and f then local now,fx,gx=os.clock(),cx(f),cx(g)local fv,gv=0,0 if pt and now>pt then fv,gv=(fx-pf)/(now-pt),(gx-pg)/(now-pt)end pf,pg,pt=fx,gx,now w=((fx+fv*C.Lead)>(gx+gv*C.Lead))==C.Right else pl=not pl w=pl end H(b,w)task.wait()end H(b,false)return true end
+local function mini()local h=F("เขียวทับ")if not h then return end local b=B(F("กดค้าง",true))if not b then return end local r=h:FindFirstAncestorWhichIsA("ScreenGui")or h.Parent local t0=os.clock()L("minigame")
+local function cx(o)return o.AbsolutePosition.X+o.AbsoluteSize.X/2 end local g,f,R,ld=nil,nil,C.Right,0
+local function detect()ld=os.clock()local list,p0,p1,mv={},{},{},{}for _,d in ipairs(r:GetDescendants())do if d:IsA("GuiObject")and vis(d)and d.AbsoluteSize.Y<80 then list[#list+1]=d p0[d]=d.AbsolutePosition.X end end
+H(b,true)local te,snap=os.clock(),false while os.clock()-te<.5 do task.wait()if not snap and os.clock()-te>.25 then snap=true for _,d in ipairs(list)do p1[d]=d.AbsolutePosition.X end H(b,false)end for _,d in ipairs(list)do if d.Parent and math.abs(d.AbsolutePosition.X-p0[d])>2 then mv[d]=true end end end H(b,false)
+local gc,fc,n=nil,nil,0 for d in pairs(mv)do n=n+1 if green(d)and d.AbsoluteSize.X>10 and(not gc or d.AbsoluteSize.X>gc.AbsoluteSize.X)then gc=d end end
+if not gc then for d in pairs(mv)do if d.AbsoluteSize.X>20 and(not gc or d.AbsoluteSize.X>gc.AbsoluteSize.X)then gc=d end end end
+for d in pairs(mv)do if d~=gc and not(gc and(d:IsDescendantOf(gc)or gc:IsDescendantOf(d)))and(not fc or d.AbsoluteSize.X<fc.AbsoluteSize.X)then fc=d end end
+if not gc then for _,d in ipairs(list)do if green(d)and d.AbsoluteSize.X>10 and(not gc or d.AbsoluteSize.X<gc.AbsoluteSize.X)then gc=d end end end
+if gc and p1[gc]and math.abs(p1[gc]-p0[gc])>2 then R=p1[gc]>p0[gc]end g,f=gc,fc
+L("mini moved",n,"g",g and g.Name..":"..math.floor(g.AbsoluteSize.X)or"?","f",f and f.Name..":"..math.floor(f.AbsoluteSize.X)or"?","R",R)end detect()
+local pf,pt,st=nil,nil,0 while C.On and vis(h)and os.clock()-t0<60 do if not(g and f and g.Parent and f.Parent and vis(f))and os.clock()-ld>2 then detect()end
+local w=false if g and f then local now,fx=os.clock(),cx(f)local fv=0 if pt and now>pt then fv=(fx-pf)/(now-pt)end pf,pt=fx,now w=((fx+fv*C.Lead)>cx(g))==R if now-st>.4 then st=now LB.Text="[AF] mini "..(w and"HOLD"or"rel").." d="..math.floor(fx-cx(g))end end H(b,w)task.wait()end H(b,false)return true end
 local function prompt(w)local v=workspace:FindFirstChild("Vehicles")if not v then return end for _,d in ipairs(v:GetDescendants())do if d:IsA("ProximityPrompt")and d.Enabled and d.ActionText:find(w,1,true)then return d end end end
 local function texts()local t={}for _,d in ipairs(U:GetDescendants())do if(d:IsA("TextLabel")or d:IsA("TextButton"))and not d:IsDescendantOf(SG)then local x=d.Text if x~=""and not x:find("%d")and(x:find("[\128-\255]")or x:find("!"))and vis(d)then t[x]=true end end end return t end
 local function money(r)local m for _,x in ipairs(r:GetDescendants())do if(x:IsA("TextLabel")or x:IsA("TextButton"))and vis(x)and(x.Text:find("฿",1,true)or x.Text:find("บาท",1,true))then local n=N(x.Text)if n and(not m or n>m)then m=n end end end return m end

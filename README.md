@@ -10,5 +10,5 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Malmon01/autofish/mai
 - Pauses when crate and bucket are both full, resumes after selling
 - Flip minigame direction: `getgenv().AF.Right=false`
 - Cast hold seconds: `getgenv().AF.Charge=1`
-- Minigame look-ahead seconds: `getgenv().AF.Lead=.15` (0 = no prediction)
+- Minigame look-ahead seconds: `getgenv().AF.Lead=.1` (0 = no prediction)
 - Cast tap point (screen fraction): `getgenv().AF.X=.6` `getgenv().AF.Y=.3`
